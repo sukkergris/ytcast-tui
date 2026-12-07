@@ -57,12 +57,12 @@ scan() {
 ctl() { curl -s --fail-with-body --max-time "${CTL_TIME:-60}" --unix-socket "$run/ytcast-$YTCAST_HOST.sock" "http://ytcast/$1" "${@:2}"; }
 player() {  # start ytcast-player for the speaker unless it is running (restart one left from before an update)
     local build running
-    build=$(stat -c %Y "${self%/*}/ytcast-player")
+    build=$(python3 -c 'import os, importlib.util as u; d = os.path.dirname(u.find_spec("yt_dlp").origin); print(int(max(os.path.getmtime(f) for f in ("'"${self%/*}/ytcast-player"'", d, d + "_ejs") if os.path.exists(f))))')
     running=$(ctl ping 2>/dev/null) || running=""
     [[ $running == "$build" ]] && return
     if [[ -n $running ]]; then
-        echo "Restarting the player (ytcast was updated)…" >&2
-        [[ -n ${YT_DIR:-} ]] && busy "Restarting the player (ytcast was updated)…"
+        echo "Restarting the player (ytcast or yt-dlp was updated)…" >&2
+        [[ -n ${YT_DIR:-} ]] && busy "Restarting the player (ytcast or yt-dlp was updated)…"
         pkill -f "ytcast-player $YTCAST_HOST $run/" || true
         for _ in {1..25}; do ctl ping &>/dev/null || break; sleep 0.2; done
     fi
