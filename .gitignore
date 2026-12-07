@@ -2,3 +2,4 @@ src/
 pkg/
 *.pkg.tar.*
 ytcast-tui/
+__pycache__/
